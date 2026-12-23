@@ -2,7 +2,7 @@
 
 All notable changes to `laravel-money` will be documented in this file.
 
-## v4.0.0 - Unreleased
+## v4.0.0 - 2026-12-23
 
 The first stable release: a currency-aware money toolkit for Laravel.
 
