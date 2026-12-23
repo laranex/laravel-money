@@ -1,27 +1,45 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Laranex\LaravelMoney;
 
-use Laranex\LaravelMoney\Commands\LaravelMoneyCommand;
-use Spatie\LaravelPackageTools\Package;
-use Spatie\LaravelPackageTools\PackageServiceProvider;
+use Illuminate\Contracts\Config\Repository as ConfigRepository;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Support\ServiceProvider;
 
-class LaravelMoneyServiceProvider extends PackageServiceProvider
+class LaravelMoneyServiceProvider extends ServiceProvider
 {
-    public function configurePackage(Package $package): void
+    /**
+     * Register any application services.
+     */
+    public function register(): void
     {
-        /*
-         * This class is a Package Service Provider
-         *
-         * More info: https://github.com/spatie/laravel-package-tools
-         */
-        $package
-            ->name('laravel-money');
-        /*
-        ->hasConfigFile()
-        ->hasViews()
-        ->hasMigration('create_laravel_money_table')
-        ->hasCommand(LaravelMoneyCommand::class);
-        */
+        $this->mergeConfigFrom(__DIR__.'/../config/money.php', 'money');
+
+        $this->app->singleton(CurrencyRegistry::class, function (Container $app): CurrencyRegistry {
+            $custom = $app->make(ConfigRepository::class)->get('money.currencies', []);
+
+            return new CurrencyRegistry(is_array($custom) ? $custom : []);
+        });
+
+        $this->app->singleton(LaravelMoney::class, fn (Container $app): LaravelMoney => new LaravelMoney(
+            $app->make(ConfigRepository::class),
+            $app->make(CurrencyRegistry::class),
+        ));
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        if (! $this->app->runningInConsole()) {
+            return;
+        }
+
+        $this->publishes([
+            __DIR__.'/../config/money.php' => $this->app->configPath('money.php'),
+        ], ['laravel-money', 'laravel-money-config']);
     }
 }

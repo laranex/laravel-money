@@ -1,10 +1,13 @@
-includes:
-    - phpstan-baseline.neon
-
 parameters:
-    level: 5
+    level: 7
+    phpVersion: 80100
     paths:
         - src
+        - config
     tmpDir: build/phpstan
-    checkOctaneCompatibility: true
-    checkModelProperties: true
+    configDirectories:
+        - '%currentWorkingDirectory%/config'
+    # Typed class constants need PHP 8.3; this package supports PHP 8.1.
+    reportUnmatchedIgnoredErrors: false
+    ignoreErrors:
+        - identifier: typeCoverage.constantTypeCoverage
